@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Условия реализации, ноябрь 2026</title>
+<title>Условия реализации, декабрь 2026</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
@@ -187,13 +187,13 @@ dialog.sdlg::backdrop { background: rgba(20, 21, 25, .62); }
 
 
 <header class="top"><div class="wrap">
-  <div class="eyebrow">Действует с 1 по 30 ноября 2026</div>
+  <div class="eyebrow">Действует с 1 по 31 декабря 2026</div>
   <h1>Условия реализации</h1>
   <p class="lead">Рассрочки, траншевая и семейная ипотека, субсидированные ставки, трейд-ин и условия по коммерческим помещениям. Выберите жилой комплекс, чтобы увидеть его условия; ниже сводная таблица и детали всех программ.</p>
 </div></header>
 
 <dialog class="promo" id="promo" aria-labelledby="promo-title">
-  <div class="promo-head"><div><div class="eyebrow">Ноябрь 2026</div><h2 id="promo-title">Супер предложения</h2></div><button type="button" class="promo-x" id="promo-x" aria-label="Закрыть">×</button></div>
+  <div class="promo-head"><div><div class="eyebrow">Декабрь 2026</div><h2 id="promo-title">Супер предложения</h2></div><button type="button" class="promo-x" id="promo-x" aria-label="Закрыть">×</button></div>
   <div class="promo-body">
   <div class="offers">
     <a class="offer" data-offer="parkside" href="#parkside-2"><span class="o-proj">ЖК Парксайд</span><span class="o-big">от 1 700 ₽ <small>/ мес</small></span><span class="o-text">Траншевая ипотека с ПВ 20–30%. Скидка 5% от красной цены сайта сохраняется.</span><span class="o-more">Условия Парксайда →</span></a>
@@ -266,7 +266,7 @@ dialog.sdlg::backdrop { background: rgba(20, 21, 25, .62); }
         <tr class="group"><td colspan="4">Лучи</td></tr>
         <tr><td class="proj"><a href="#luchi-dkp">Лучи</a><span>корпуса 1–4, 12 · ДКП</span></td><td>12 месяцев</td><td class="dash">нет</td><td class="dash">—</td></tr>
         <tr class="group"><td colspan="4">Лучи 2</td></tr>
-        <tr><td class="proj"><a href="#luchi2-1-4">Лучи 2</a><span>корпуса 1–4</span></td><td class="dash">не указан</td><td><span class="chip warn">+5,5%</span></td><td class="dash">—</td></tr>
+        <tr><td class="proj"><a href="#luchi2-1-4">Лучи 2</a><span>корпуса 1–4</span></td><td>до 12 месяцев</td><td><span class="chip warn">+5,5%</span></td><td class="dash">—</td></tr>
         <tr><td class="proj"><a href="#luchi2-5-10">Лучи 2</a><span>корпуса 5–10</span></td><td>до марта 2027</td><td><span class="chip warn">+5,5%</span></td><td class="dash">—</td></tr>
         <tr class="group"><td colspan="4">Дмитровское небо</td></tr>
         <tr><td class="proj"><a href="#dn-1">Дмитровское небо</a><span>очередь 1</span></td><td>до 12 месяцев</td><td><span class="chip warn">+5,5%</span></td><td class="dash">—</td></tr>
@@ -274,7 +274,7 @@ dialog.sdlg::backdrop { background: rgba(20, 21, 25, .62); }
       </tbody>
     </table>
   </div>
-  <p class="note" style="margin-top:10px">Удорожание +5,5% применяется ко всем рассрочкам проекта, кроме рассрочки с ПВ 70%.</p>
+  <p class="note" style="margin-top:10px">Удорожание +5,5% применяется ко всем рассрочкам проекта, кроме рассрочек с ПВ 70% и 80%.</p>
 </section>
 
 <!-- ============ РАССРОЧКИ ============ -->
@@ -322,9 +322,17 @@ dialog.sdlg::backdrop { background: rgba(20, 21, 25, .62); }
       <p><span class="chip">суммируется со скидкой до 5%</span><span class="chip">без удорожания +5,5%</span></p>
     </article>
     <article class="card">
-      <div class="pv"><b>20%</b><small>ПВ · платёж под 8% годовых</small></div>
+      <div class="pv"><b>80%</b><small>первоначальный взнос</small></div>
       <ul class="steps">
-        <li><span>ежемесячно</span><span>рассчитывается под 8% годовых сроком на 25% (формулировка из исходного документа)</span></li>
+        <li><span>ежемесячно</span><span>50 000 ₽</span></li>
+        <li><span>остаток</span><span>через 12 месяцев</span></li>
+      </ul>
+      <p><span class="chip">суммируется со скидкой до 5%</span><span class="chip">без удорожания +5,5%</span></p>
+    </article>
+    <article class="card">
+      <div class="pv"><b>20%</b><small>ПВ · платёж под 8% или 6% годовых</small></div>
+      <ul class="steps">
+        <li><span>ежемесячно</span><span>рассчитывается под 8% годовых, либо 6% при предоставлении свидетельства о рождении ребёнка; «сроком на 25%» (формулировка из исходного документа)</span></li>
         <li><span>остаток</span><span>последним платежом, в срок как в рассрочке с ПВ 50%</span></li>
       </ul>
     </article>
@@ -332,7 +340,8 @@ dialog.sdlg::backdrop { background: rgba(20, 21, 25, .62); }
 
   <div class="rules">
     <div class="callout"><b>Договоры купли-продажи.</b> Сроки рассрочки такие же, как по ДДУ, кроме рассрочки с ПВ 50%: по ДКП у неё фиксированный срок 12 месяцев. По ДКП продаются: Зиларт дом 18 «Гранд»; Вейв, очередь 1 (корпуса 1–4); Парксайд, очередь 1 (корпуса 1–4); Дмитровское небо, очередь 1 (корпуса 1–3); Лучи, 6 очередь корпус 12 и 8 очередь корпуса 1–2, 3–4.</div>
-    <div class="callout"><b>Удорожание +5,5%</b> действует в проектах Парксайд (очередь 1), Лучи 2 (корпуса 1–4 и 5–10), Дмитровское небо (очередь 1). Исключение: рассрочка с ПВ 70%.</div>
+    <div class="callout"><b>Удорожание +5,5%</b> действует в проектах Парксайд (очередь 1), Лучи 2 (корпуса 1–4 и 5–10), Дмитровское небо (очередь 1). Исключение: рассрочки с ПВ 70% и 80%.</div>
+    <div class="callout"><b>Лучи 2, корпуса 5–10.</b> Рассрочка с ПВ 50% до марта 2027 года с последующим расторжением ДДУ и заключением ДКП.</div>
   </div>
 </section>
 
@@ -471,7 +480,7 @@ dialog.sdlg::backdrop { background: rgba(20, 21, 25, .62); }
           </tbody>
         </table>
       </div>
-      <div class="callout"><b>Скидки</b> для Лучи (корп. 9, 15), Лучи 2 (корп. 1–4, 5–8, 10), Вейв (очередь 1), Парксайд (очередь 1): рассрочка суммируется с маркетинговой скидкой 5%; при 100% оплате возможна скидка до 10%.</div>
+      <div class="callout"><b>Скидки</b> для Лучи (корп. 9, 15), Лучи 2 (корп. 1–4, 5–8, 10), Вейв (очередь 1), Парксайд (очередь 1): рассрочка суммируется с маркетинговой скидкой 5%; при 100% оплате возможна скидка до 10%, срок выхода на сделку до 31.12.2026.</div>
     </article>
     <div class="two">
       <article class="card">
@@ -480,15 +489,18 @@ dialog.sdlg::backdrop { background: rgba(20, 21, 25, .62); }
           <li><span>ПВ 50%</span><span>остаток 50% до сентября 2027</span></li>
           <li><span>ПВ 30%</span><span>платежи раз в квартал, остаток до сентября 2027</span></li>
         </ul>
-        <p><span class="chip warn">удорожание +8%</span><span class="chip">скидка до 5% по согласованию</span></p>
+        <p><span class="chip warn">удорожание +2%</span><span class="chip warn">НЕ суммируется с маркетинговой скидкой до 5%</span><span class="chip">требует согласования</span></p>
       </article>
       <article class="card">
         <h3>Зиларт, лот 18 — офисы</h3>
         <ul class="steps">
-          <li><span>ПВ 50%</span><span>50 000 ₽/мес, остаток до ноября 2027</span></li>
+          <li><span>ПВ 20%</span><span>50 000 ₽/мес, остаток через 3 месяца</span></li>
           <li><span>ПВ 30%</span><span>50 000 ₽/мес, остаток до мая 2027</span></li>
+          <li><span>ПВ 50%</span><span>50 000 ₽/мес, остаток до ноября 2027 (суммируется со скидкой до 2%)</span></li>
+          <li><span>ПВ 70%</span><span>50 000 ₽/мес, остаток через 6 месяцев, скидка до 5%</span></li>
+          <li><span>ПВ 80%</span><span>50 000 ₽/мес, остаток через 12 месяцев, скидка до 5%</span></li>
         </ul>
-        <p><span class="chip">при 100% оплате скидка до 10%</span></p>
+        <p><span class="chip">при 100% оплате скидка до 5%</span></p>
       </article>
     </div>
   </div>
@@ -496,7 +508,7 @@ dialog.sdlg::backdrop { background: rgba(20, 21, 25, .62); }
 
 </main>
 
-<footer><div class="wrap">Условия реализации на ноябрь 2026 года, собраны из внутреннего документа. Ставки банков могут меняться, перед сделкой уточняйте актуальные условия.</div></footer>
+<footer><div class="wrap">Условия реализации на декабрь 2026 года, собраны из внутреннего документа. Ставки банков могут меняться, перед сделкой уточняйте актуальные условия.</div></footer>
 
 <script>
 // Статистика: бесплатный счётчик Abacus, без регистрации. Хранит только количества, без IP и контактов.
@@ -518,20 +530,18 @@ function track(e, n) {
 </script>
 <script>
 const rates = [
-  ["Сбербанк", 13.0, "до 30 лет", ""],
-  ["Альфа-Банк", 12.49, "до 15 лет", ""],
-  ["Альфа-Банк", 12.59, "до 20 лет", ""],
+  ["Совкомбанк «Поэтапное повышение»", 8.49, "8,49% до 11 мес · 10,49% с 12 по 23 мес · 12,49% с 24 по 35 мес · 15% с 36 по 240 мес", "ставка растёт"],
   ["Совкомбанк", 12.49, "до 15 лет", ""],
   ["МКБ", 11.9, "13–15 лет", ""],
   ["МКБ", 12.99, "до 30 лет", ""],
   ["ВТБ", 13.4, "до 30 лет", ""],
   ["Т-Банк", 12.5, "до 30 лет", "только ЖК по ДДУ"],
 ].sort((a, b) => a[1] - b[1]);
-const min = 11, max = 14;
+const min = 8, max = 14;
 document.getElementById("rates").innerHTML = rates.map(([bank, r, term, lim]) => `
   <tr>
     <td class="proj">${bank}</td>
-    <td class="rate">${r.toFixed(2).replace(".", ",").replace(/,?0$/, m => m === ",0" ? "" : m)}%<div class="rate-bar" aria-hidden="true"><i style="width:${((r - min) / (max - min) * 100).toFixed(0)}%"></i></div></td>
+    <td class="rate">${r.toLocaleString("ru-RU", { maximumFractionDigits: 2 })}%<div class="rate-bar" aria-hidden="true"><i style="width:${((r - min) / (max - min) * 100).toFixed(0)}%"></i></div></td>
     <td>${term}</td>
     <td>${lim ? `<span class="chip warn">${lim}</span>` : '<span class="dash">—</span>'}</td>
   </tr>`).join("");
@@ -549,8 +559,8 @@ document.getElementById("rates").innerHTML = rates.map(([bank, r, term, lim]) =>
     { id: "parkside-2", g: "Парксайд", n: "очередь 2", t50: "до ноября 2027", tr: ["s24a", "s24b"] },
     { id: "luchi-dkp", g: "Лучи", n: "корпуса 1–4, 12", k: "6 очередь: корпус 12 · 8 очередь: корпуса 1–2 и 3–4", dkp: true, t50: "12 месяцев" },
     { id: "luchi", g: "Лучи", n: "корпуса 9, 15", k: "Коммерческие помещения", res: false, com: ["base", "disc"] },
-    { id: "luchi2-1-4", g: "Лучи 2", n: "корпуса 1–4", t50: null, mk: true, com: ["base", "disc"] },
-    { id: "luchi2-5-10", g: "Лучи 2", n: "корпуса 5–10", t50: "до марта 2027", mk: true, com: ["base", "disc"], comNote: "Скидки 5% и до 10% указаны для корпусов 5–8 и 10. Для корпуса 9 в документе их нет." },
+    { id: "luchi2-1-4", g: "Лучи 2", n: "корпуса 1–4", t50: "до 12 месяцев", mk: true, com: ["base", "disc"] },
+    { id: "luchi2-5-10", g: "Лучи 2", n: "корпуса 5–10", t50: "до марта 2027", resNote: "Рассрочка с ПВ 50%: до марта 2027 года с последующим расторжением ДДУ и заключением ДКП.", mk: true, com: ["base", "disc"], comNote: "Скидки 5% и до 10% указаны для корпусов 5–8 и 10. Для корпуса 9 в документе их нет." },
     { id: "dn-1", g: "Дмитровское небо", n: "очередь 1", k: "Корпуса 1–3", dkp: true, t50: "до 12 месяцев", mk: true },
     { id: "dn-2-5", g: "Дмитровское небо", n: "корпус 2.5", t50: "до мая 2027" },
   ];
@@ -583,13 +593,14 @@ document.getElementById("rates").innerHTML = rates.map(([bank, r, term, lim]) =>
       ["30%", "50 000 ₽", "через 6 месяцев", mk, ""],
       ["50%", "50 000 ₽", p.dkp ? "12 месяцев (ДКП, срок фиксированный)" : t50, mk, "скидка до 2%"],
       ["70%", "50 000 ₽", "через 6 месяцев", null, "скидка до 5%"],
-      ["20% · 8%", "под 8% годовых", `последним платежом, ${t50}`, mk, ""],
+      ["80%", "50 000 ₽", "через 12 месяцев", null, "скидка до 5%"],
+      ["20% · 8%", "под 8% годовых (6% со свидетельством о рождении ребёнка)", `последним платежом, ${p.dkp ? "12 месяцев" : t50}`, mk, ""],
     ];
     return `<article class="card block"><h4>Рассрочка на квартиры</h4>
       <div class="table-box"><table><thead><tr><th>ПВ</th><th>Ежемесячно</th><th>Остаток</th><th>Удорожание</th><th>Скидка от красной цены сайта</th></tr></thead><tbody>
       ${rows.map(r => `<tr><td class="proj">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3] ? `<span class="chip warn">${r[3]}</span>` : '<span class="dash">нет</span>'}</td><td>${r[4] ? `<span class="chip">${r[4]}</span>` : '<span class="dash">—</span>'}</td></tr>`).join("")}
       </tbody></table></div>
-      <p class="note">${p.dkp ? "Продажа по ДКП: сроки как по ДДУ, кроме рассрочки с ПВ 50% — у неё фиксированный срок 12 месяцев." : ""}${p.mk ? " Удорожание +5,5% не применяется только к рассрочке с ПВ 70%." : ""}</p></article>`;
+      <p class="note">${p.dkp ? "Продажа по ДКП: сроки как по ДДУ, кроме рассрочки с ПВ 50% — у неё фиксированный срок 12 месяцев." : ""}${p.mk ? " Удорожание +5,5% не применяется к рассрочкам с ПВ 70% и 80%." : ""}${p.resNote ? " " + p.resNote : ""}</p></article>`;
   }
 
   function mortgage(p) {
@@ -611,7 +622,7 @@ document.getElementById("rates").innerHTML = rates.map(([bank, r, term, lim]) =>
         ["Уралсиб", "единая ставка 19,99%; сумма по 2-му КД от 6 до 18 млн ₽"],
         ["Сбербанк", "только комбинированная ставка 4,94–16,98%, срок до 30 лет"],
       ]) + `<p class="note">Также работаем с разными банками по базовым условиям и программам субсидирования. Ставки уточняйте.</p>`);
-    const subs = [["МКБ", "11,9%", "13–15 лет"], ["Альфа-Банк", "12,49%", "до 15 лет"], ["Совкомбанк", "12,49%", "до 15 лет"], ["Т-Банк", "12,5%", "до 30 лет · только ДДУ"], ["Альфа-Банк", "12,59%", "до 20 лет"], ["МКБ", "12,99%", "до 30 лет"], ["Сбербанк", "13%", "до 30 лет"], ["ВТБ", "13,4%", "до 30 лет"]];
+    const subs = [["Совкомбанк «Поэтапное повышение»", "от 8,49%", "8,49% до 11 мес · 10,49% с 12 по 23 · 12,49% с 24 по 35 · 15% с 36 по 240 мес"], ["МКБ", "11,9%", "13–15 лет"], ["Совкомбанк", "12,49%", "до 15 лет"], ["Т-Банк", "12,5%", "до 30 лет · только ДДУ"], ["МКБ", "12,99%", "до 30 лет"], ["ВТБ", "13,4%", "до 30 лет"]];
     const subsRows = p.dkp ? subs.filter(r => r[0] !== "Т-Банк") : subs;
     const subsidy = card("Субсидированные ставки", "ПВ от 20,1%",
       `<div class="table-box"><table><thead><tr><th>Банк</th><th>Ставка</th><th>Срок</th></tr></thead><tbody>${subsRows.map(r => `<tr><td class="proj">${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td></tr>`).join("")}</tbody></table></div>
@@ -633,9 +644,9 @@ document.getElementById("rates").innerHTML = rates.map(([bank, r, term, lim]) =>
     if (!c.length) return `<article class="card block"><h4>Коммерческие помещения</h4><p class="empty">Условий по коммерции для этого проекта в документе нет.</p></article>`;
     let html = "";
     if (c.includes("base")) html += `<h3>Рассрочка без удорожания</h3>${steps([["ПВ 30%", "50 000 ₽/мес, остаток через 6 месяцев"], ["ПВ 50%", "50 000 ₽/мес, остаток через 12 месяцев"]])}`;
-    if (c.includes("disc")) html += `<p>${chips([["+ маркетинговая скидка 5%"], ["при 100% оплате скидка до 10%"]])}</p>`;
-    if (c.includes("zil33")) html += `<h3>Коммерция, лот 33</h3>${steps([["ПВ 50%", "остаток 50% до сентября 2027"], ["ПВ 30%", "платежи раз в квартал, остаток до сентября 2027"]])}<p>${chips([["удорожание +8%", 1], ["скидка до 5% по согласованию"]])}</p>`;
-    if (c.includes("zil18")) html += `<h3>Офисные помещения</h3>${steps([["ПВ 50%", "50 000 ₽/мес, остаток до ноября 2027"], ["ПВ 30%", "50 000 ₽/мес, остаток до мая 2027"]])}<p>${chips([["при 100% оплате скидка до 10%"]])}</p>`;
+    if (c.includes("disc")) html += `<p>${chips([["+ маркетинговая скидка 5%"], ["при 100% оплате скидка до 10%, сделка до 31.12.2026"]])}</p>`;
+    if (c.includes("zil33")) html += `<h3>Коммерция, лот 33</h3>${steps([["ПВ 50%", "остаток 50% до сентября 2027"], ["ПВ 30%", "платежи раз в квартал, остаток до сентября 2027"]])}<p>${chips([["удорожание +2%", 1], ["НЕ суммируется с маркетинговой скидкой до 5%", 1], ["требует согласования"]])}</p>`;
+    if (c.includes("zil18")) html += `<h3>Офисные помещения</h3>${steps([["ПВ 20%", "50 000 ₽/мес, остаток через 3 месяца"], ["ПВ 30%", "50 000 ₽/мес, остаток до мая 2027"], ["ПВ 50%", "50 000 ₽/мес, остаток до ноября 2027 (скидка до 2%)"], ["ПВ 70%", "50 000 ₽/мес, остаток через 6 месяцев, скидка до 5%"], ["ПВ 80%", "50 000 ₽/мес, остаток через 12 месяцев, скидка до 5%"]])}<p>${chips([["при 100% оплате скидка до 5%"]])}</p>`;
     if (p.comNote) html += `<p class="note">${p.comNote}</p>`;
     return `<article class="card block"><h4>Коммерческие помещения</h4>${html}</article>`;
   }
