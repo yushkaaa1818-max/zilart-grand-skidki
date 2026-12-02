@@ -180,6 +180,18 @@ dialog.sdlg::backdrop { background: rgba(20, 21, 25, .62); }
 .srow { display: flex; gap: 8px; flex-wrap: wrap; }
 .sbtn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 700 13px/1 var(--font-display); padding: 11px 14px; cursor: pointer; text-decoration: none; }
 .sbtn:hover, .sbtn:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+
+.vtabs { background: var(--accent-dark); }
+.vtabs .wrap { display: flex; gap: 4px; padding-block: 0; overflow-x: auto; scrollbar-width: none; }
+.vtab { flex: none; padding: 14px 18px 12px; color: rgba(255,255,255,.78); text-decoration: none; font: 800 14px/1 var(--font-display); text-transform: uppercase; letter-spacing: .04em; border-bottom: 4px solid transparent; }
+.vtab:hover, .vtab:focus-visible { color: #fff; outline: none; }
+.vtab[aria-current="page"] { color: #fff; border-bottom-color: #fff; background: rgba(255,255,255,.08); }
+#view-banks section { padding-block: 40px 8px; }
+#bank-compare td.proj a { color: inherit; text-decoration: none; border-bottom: 1px dashed var(--muted); }
+#bank-compare td.proj a:hover { color: var(--accent); border-color: var(--accent); }
+#bank-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+#bank-panel { margin-top: 18px; display: grid; gap: 14px; }
+#bank-panel td.proj { white-space: normal; }
 </style>
 </head>
 <body>
@@ -192,6 +204,10 @@ dialog.sdlg::backdrop { background: rgba(20, 21, 25, .62); }
   <p class="lead">Рассрочки, траншевая и семейная ипотека, субсидированные ставки, трейд-ин и условия по коммерческим помещениям. Выберите жилой комплекс, чтобы увидеть его условия; ниже сводная таблица и детали всех программ.</p>
 </div></header>
 
+<div class="vtabs"><div class="wrap" role="navigation" aria-label="Вкладки">
+  <a class="vtab" data-view="usl" href="#offers" aria-current="page">Условия реализации</a>
+  <a class="vtab" data-view="banks" href="#banki" aria-current="false">Банки</a>
+</div></div>
 <dialog class="promo" id="promo" aria-labelledby="promo-title">
   <div class="promo-head"><div><div class="eyebrow">Декабрь 2026</div><h2 id="promo-title">Супер предложения</h2></div><button type="button" class="promo-x" id="promo-x" aria-label="Закрыть">×</button></div>
   <div class="promo-body">
@@ -210,6 +226,7 @@ dialog.sdlg::backdrop { background: rgba(20, 21, 25, .62); }
     <div id="stats-out" class="sout"></div>
   </div>
 </dialog>
+<div id="view-usl">
 <nav class="sections" aria-label="Разделы">
   <div class="wrap">
     <a href="#offers">Супер предложения</a>
@@ -507,6 +524,22 @@ dialog.sdlg::backdrop { background: rgba(20, 21, 25, .62); }
 </section>
 
 </main>
+</div>
+
+<main class="wrap" id="view-banks" hidden>
+<section>
+  <h2>Банки: сравнение</h2>
+  <p class="sub">Базовые условия ипотеки без субсидирования, по возрастанию ставки. Нажмите на банк, чтобы открыть все его программы. Ставки банков меняются — уточняйте перед сделкой.</p>
+  <div id="bank-compare"></div>
+</section>
+<section id="bank-detail">
+  <h2>Условия банка</h2>
+  <p class="sub">Стандартная, семейная, комбо и субсидированные программы, транши и аккредитация по ЖК. Субсидированные скидки считаются от чёрной цены, остальные программы — по красной цене со скидкой 5% при наличии.</p>
+  <div id="bank-picker"></div>
+  <div id="bank-panel" aria-live="polite"></div>
+</section>
+<p class="note" style="margin-top:24px">Источник: таблица ипотечных программ банков, цены от 25.11.2026; аккредитация по ЖК — по таблице от 11.09.2026.</p>
+</main>
 
 <footer><div class="wrap">Условия реализации на декабрь 2026 года, собраны из внутреннего документа. Ставки банков могут меняться, перед сделкой уточняйте актуальные условия.</div></footer>
 
@@ -693,12 +726,185 @@ document.getElementById("rates").innerHTML = rates.map(([bank, r, term, lim]) =>
 <script>
 (() => {
   const d = document.getElementById("promo");
-  if (!d || typeof d.showModal !== "function" || location.hash === "#stats") return;
+  if (!d || typeof d.showModal !== "function" || location.hash === "#stats" || location.hash === "#banki" || location.hash.startsWith("#bank-")) return;
   const close = () => { if (d.open) d.close(); };
   document.getElementById("promo-x").addEventListener("click", close);
   document.getElementById("promo-go").addEventListener("click", close);
   d.addEventListener("click", e => { if (e.target === d || e.target.closest("a.offer")) close(); });
   try { d.showModal(); } catch (e) {}
+})();
+</script>
+<script>
+(() => {
+  // Источник: «Шпаргалка» (цены от 25.11.2026) и «Банки» (аккредитация, 11.09.2026) из таблицы банков.
+  const ACC_ALL = { luchi: "Лучи 2: корп. 2.1–2.9", park: "Парксайд: корп. 1–4", zil: "Зиларт: лоты 18, 19, 21, 22, 27, 33", wave: "Вейв: оч. 1, 2", dn: "Дмитровское небо: корп. 1, 2, 2.5", obr: "Обручева 30: корп. 1, 2" };
+  const acc = o => Object.assign({}, ACC_ALL, o || {});
+  const NO33 = { zil: "Зиларт: лоты 18, 19, 21, 22, 27" };
+  const FAM_STD = [
+    ["Условие", "один из детей до 7 лет"],
+    ["6%", "при ПВ от 50,1% или ребёнке-инвалиде до 18 лет"],
+    ["ПВ от 20,1%", "ставка по числу детей: 12% — 1 ребёнок (до 12 млн ₽), 10% — 2 (до 15 млн ₽), 8% — 3 (до 18 млн ₽), 6% — 4 (до 18 млн ₽), 4% — от 5 детей (до 18 млн ₽)"],
+    ["Срок ставки", "15 лет"],
+    ["Снижение", "при рождении следующего ребёнка; при остатке долга менее 50% стоимости в течение 365 дней с даты КД"],
+  ];
+  const AFTER15 = "После 15 лет ставка — меньшая из: ставка по КД + 4 п. п. или ключевая ставка ЦБ + 3 п. п.";
+  const B = [
+    { id: "vtb", name: "ВТБ", std: "от 17,5%", pv: "от 20,1%", max: "до 100 млн ₽", tags: ["family", "combo", "subsidy", "famsub"],
+      family: { rows: FAM_STD, note: "Общий срок до 30 лет. Дифференцированная ставка при ПВ от 20,1% — на ЖК с проектным финансированием (Парксайд, Обручева 30, Вейв 1 оч.), на остальных ПВ от 40,1%. " + AFTER15 },
+      combo: [["Комбо Семейная", "4,94–16,98%, ПВ от 20,01%, срок до 30 лет, до 30 млн ₽. Сумма: 1 ребёнок — от 12,15 млн ₽, 2 — от 15,15 млн ₽, 3 и более — от 18,15 млн ₽"]],
+      subsidy: [{ title: "Стандартная с субсидированием", rate: "13,4%", term: "на весь срок", disc: [["20,1%", 23], ["30%", 25], ["40%", 26], ["50%", 27], ["60%", 28]] }],
+      famsub: { title: "Семейная с субсидированием", note: "Ставка до 15 лет, с учётом страхования. ПВ 50% и ребёнок-инвалид: 5,5% до 30 лет, скидка 30%. " + AFTER15,
+        head: ["Детей", "Ставка", "ПВ 20,1%", "ПВ 30%", "ПВ 40%", "ПВ 50%"],
+        rows: [["1", "8% до 15 лет; 8,5% до 30 лет", "20%", "22%", "24%", "—"], ["2", "6% до 15 лет; 7% до 30 лет", "20%", "22%", "24%", "—"], ["3", "6% до 30 лет", "24%", "25%", "26%", "—"], ["4", "5,5% до 30 лет", "28%", "29%", "29%", "—"], ["5", "3,5% до 30 лет", "28%", "28%", "29%", "30%"]] },
+      acc: acc() },
+    { id: "sber", name: "Сбербанк", std: "от 19,7%", pv: "от 20,01%", max: "до 100 млн ₽", tags: ["family", "combo", "tranche", "famsub", "subsidy"],
+      family: { rows: FAM_STD, note: "ПВ от 20,1% на ЖК с проектным финансированием, без него — от 30,1%." },
+      combo: [["Комбо Семейная", "7,9–17,2%, ПВ от 20,01%, кредит 12,8–30 млн ₽"]],
+      tranche: { rate: "от 18,7%, срок до 30 лет, ПВ от 20,1%", rows: [
+        ["До 6 месяцев", "1-й транш — ПВ от 20,1% + 100 тыс. ₽ на СБР в момент сделки; 2-й — 80% − 100 тыс. ₽ через 6 месяцев, не позднее директивных сроков"],
+        ["На год (30% + 70%)", "1-й транш — 20,1% собственные + 10% кредит на сделке (минимальный кредит 100 тыс. ₽); 2-й — 70% через 12 месяцев, не позднее директивных сроков"],
+        ["На 2 года (30% + 20% + 50%)", "1-й транш — 20,1% собственные + 10% кредит; 2-й — 30% (или недостающее до 50%) через 12 месяцев; 3-й — 50% ещё через 12 месяцев, не позднее директивных сроков"],
+      ], note: "Последующие транши выдаются автоматически. Нельзя полностью гасить кредит до получения последнего транша. Для ЖК по ДДУ, по красной цене с маркетинговой скидкой.",
+        projects: [["Зиларт, лот 21", "31.10.2027"], ["Зиларт, лот 33", "сентябрь 2027"], ["Обручева 30", "31.12.2026"], ["Лучи 2, корп. 5–9", "31.12.2026"], ["Дмитровское небо, корп. 2.5", "31.12.2026"], ["Вейв, оч. 2", "31.12.2026"]] },
+      subsidy: [{ title: "Стандартная с субсидированием", rate: "13%", term: "до 30 лет", off: true, disc: [["20,1%", 8], ["30%", 11], ["40%", 13], ["50%", 15], ["60%", 17], ["70%", 19]], note: "Другие дисконты и надбавки не применяются." }],
+      famsub: { title: "Семейная с субсидированием", note: "Только с субсидированием, ставка на весь срок, с учётом страхования. ПВ от 20,1% на ЖК с ПФ, без ПФ — от 30,1%.",
+        head: ["Вариант", "Ставки по числу детей", "ПВ 20,1%", "ПВ 30%", "ПВ 40%", "ПВ 50%"],
+        rows: [["Максимальная скидка, 15–30 лет", "1 — 11,99%, 2 — 9,99%, 3 — 7,99%, 4 — 5,99%, 5 — 3,99%, 6+ — 1,99%", "28%", "29%", "29%", "30%"],
+               ["Минимальная ставка, до 30 лет", "1 — 9,5%, 2 — 7,5%, 3 — 5,5%, 4 — 3,5%", "20%", "22%", "23%", "25%"],
+               ["Минимальная ставка, 5+ детей", "5 — 2,5%, 6+ — 0,6%", "25%", "26%", "27%", "28%"]] },
+      acc: acc() },
+    { id: "alfa", name: "Альфа-Банк", std: "от 18,09%", pv: "от 20,01%", max: "до 50 млн ₽ (белый доход)", tags: ["family", "famsub", "subsidy"],
+      family: { rows: FAM_STD, note: "Действует с 03.11.2026." },
+      subsidy: [{ title: "Стандартная с субсидированием, 15 лет", rate: "12,59%", term: "до 15 лет", off: true, disc: [["20,1%", 16], ["30%", 17], ["40%", 18], ["50%", 19], ["60%", 20]] },
+                { title: "Стандартная с субсидированием, 20 лет", rate: "12,59%", term: "до 20 лет", off: true, disc: [["20,1%", 13], ["30%", 15], ["40%", 16.5], ["50%", 18], ["60%", 19]], note: "Только если первый платёж ровно через месяц после выдачи." }],
+      famsub: { title: "Семейная с субсидированием", note: "Только с субсидированием, ставка на весь срок.",
+        head: ["Вариант", "Ставки по числу детей", "ПВ 20,1%", "ПВ 30%", "ПВ 40%", "ПВ 50%"],
+        rows: [["Максимальная скидка, до 30 лет", "1 — 11,99%, 2 — 9,99%, 3 — 7,99%, 4 — 5,99%", "30%", "30%", "30%", "30%"],
+               ["Минимальная ставка, до 15 лет", "1 — 9,5%, 2 — 7,5%, 3 — 6%, 4 — 4%", "25%", "26%", "27%", "28%"]] },
+      acc: acc() },
+    { id: "sovcom", name: "Совкомбанк", std: "18,99%", pv: "от 20,01%", max: "до 50 млн ₽", tags: ["lowpay", "famsub", "subsidy"],
+      stdNote: "С картой «Халва». Семейная ипотека — только с субсидированием.",
+      lowpay: { rows: [["Ставка", "14,49%, тариф «Выгодный»"], ["ПВ", "от 20,1% собственными, на эскроу в течение 3 дней после регистрации"], ["Кредит", "79,9% — безотзывный аккредитив на 12 месяцев, затем автоматическое раскрытие на эскроу"], ["Комиссия", "1,2% (или 1,4%) за аккредитив, ежемесячно 12 месяцев"], ["Срок кредита", "180–360 месяцев"]], note: "Только ДКП, все ЖК, по красной цене с маркетинговой скидкой." },
+      subsidy: [{ title: "Стандартная с субсидированием (с «Халвой»)", rate: "12,49%", term: "до 15 лет", disc: [["20,1%", 26], ["30%", 27], ["40%", 28], ["50%", 29]], note: "Кредит до 60 млн ₽ со страхованием банка. Без «Халвы» ставка +0,5%." },
+                { title: "Поэтапное повышение ставки", rate: "от 8,49%", term: "20 лет", disc: [["20,1%", 18], ["30%", 20], ["40%", 22], ["50%", 24]], note: "8,49% до 11 мес · 10,49% с 12 по 23 мес · 12,49% с 24 по 35 мес · 15% с 36 по 240 мес." }],
+      famsub: { title: "Семейная с субсидированием", note: "Ставка на весь срок кредита.",
+        head: ["Вариант", "Ставки по числу детей", "ПВ 20,1%", "ПВ 30%", "ПВ 40%", "ПВ 50%"],
+        rows: [["Максимальная скидка, до 30 лет, без «Халвы»", "1 — 11,95%, 2 — 9,95%, 3 — 7,95%, 4 — 5,95%, 5 — 3,95%", "29%", "29%", "30%", "30%"],
+               ["Минимальная ставка, 20–30 лет, с «Халвой»", "1 — 8,5%, 2 — 7%, 3 — 5%, 4 — 4%, 5 — 1,5%", "21%", "23%", "24%", "26%"],
+               ["6% на 15 лет", "1 ребёнок — скидка 19%, 2 — 23%, 3 — 27%", "по числу детей", "—", "—", "—"]] },
+      acc: acc() },
+    { id: "mkb", name: "МКБ", std: "от 17,9%", pv: "от 20,1%", max: "до 50 млн ₽", tags: ["subsidy"],
+      stdNote: "Семейную ипотеку одобряют, но не выдают. «Сверхлимит» (2 КД) временно приостановлен.",
+      subsidy: [{ title: "Стандартная с субсидированием", rate: "11,9%", term: "13–15 лет", disc: [["20,1%", 22], ["30%", 24], ["40%", 25], ["50%", 26], ["60%", 28], ["70%", 29]] },
+                { title: "Стандартная с субсидированием", rate: "12,99%", term: "до 30 лет", disc: [["20,1%", 20], ["30%", 22], ["40%", 23], ["50%", 25], ["60%", 27], ["70%", 28]], note: "Кредит от 500 тыс. до 70 млн ₽ со страхованием банка. Страховка — индивидуально, до 2%." }],
+      acc: acc({ luchi: "Лучи 2: корп. 2.1–2.4", zil: NO33.zil }) },
+    { id: "tbank", name: "Т-Банк", std: "от 17,9%", pv: "от 20,1%", max: "до 50 млн ₽", tags: ["subsidy"],
+      stdNote: "Семейная ипотека приостановлена.",
+      subsidy: [{ title: "Стандартная с субсидированием", rate: "12,5%", term: "на весь срок", disc: [["20,1%", 19], ["30%", 21], ["40%", 23], ["50%", 25], ["60%", 26]], note: "Только ДДУ." }],
+      acc: acc(NO33) },
+    { id: "domrf", name: "Банк ДОМ.РФ", std: "от 18,3%", pv: "от 20,01%", max: "до 30 млн ₽", tags: ["family"],
+      family: { rows: FAM_STD, note: "Общий срок до 30 лет. " + AFTER15 }, acc: acc() },
+    { id: "uralsib", name: "Уралсиб", std: "от 18,29%", pv: "от 20,01%", max: "до 50 млн ₽", tags: ["combo"],
+      stdRows: [["ПВ от 50,01%", "от 18,29%"], ["ПВ 30,01–50%", "от 18,49%"], ["ПВ 20,01–30%", "от 18,69%"]], stdNote: "Зарплатным клиентам ставка ниже на 0,2 п. п.",
+      combo: [["Сверхлимит Семейная (2 КД)", "1-й КД — 3–15 лет по условиям семейной ипотеки; 2-й КД — до 30 лет, 6–18 млн ₽; ПВ 20,01–30%; единая ставка от 19,99%"], ["Комбоипотека (1 КД)", "средневзвешенная ставка 3,43–16,86%, срок до 15 лет"]],
+      acc: acc() },
+    { id: "vbrr", name: "ВБРР", std: "от 18,9%", pv: "от 20,01%", max: "до 50 млн ₽", tags: ["family"],
+      family: { rows: FAM_STD.filter(r => r[0] !== "6%"), note: "Срок от 5 до 15 лет." }, acc: acc() },
+    { id: "gpb", name: "Газпромбанк", std: "от 17,9%", pv: "от 20,01%", max: "до 80 млн ₽", tags: ["family"],
+      stdNote: "Минимальная сумма: зарплатным клиентам — 3 млн ₽, КПЖО Москва — 1,5 млн ₽. Без страхования ставка +0,5%.",
+      family: { rows: FAM_STD, note: "Минимальная сумма 6 млн ₽. Только ДДУ." }, acc: acc() },
+    { id: "psb", name: "ПСБ", std: "17,99%", pv: "от 20,01%", max: "до 50 млн ₽", tags: ["family", "military"],
+      family: { rows: FAM_STD }, acc: acc(NO33) },
+    { id: "rossiya", name: "Банк «Россия»", std: "от 18,25%", pv: "от 50,01%", max: "до 30 млн ₽", tags: ["family", "military"],
+      family: { rows: FAM_STD, note: "Общий срок до 30 лет. " + AFTER15 }, acc: acc({ zil: "Зиларт: лоты 18, 19, 27" }) },
+    { id: "absolut", name: "Абсолют Банк", std: "от 17,6%", pv: "от 20,1%", max: "500 тыс. – 50 млн ₽, 240 мес.", tags: ["family"],
+      family: { rows: [["Условие", "один из детей до 7 лет, срок 15 лет"], ["5,75%", "при ПВ от 50,1% или ребёнке-инвалиде до 18 лет"], ["ПВ от 20,1%", "11,75% — 1 ребёнок (12 млн ₽), 9,75% — 2 (15 млн ₽), 7,75% — 3 (18 млн ₽), 5,75% — 4 (18 млн ₽), 3,75% — от 5 детей (18 млн ₽)"], ["Снижение", "при рождении следующего ребёнка; при остатке долга менее 50% в течение 365 дней"]] }, acc: acc() },
+    { id: "metall", name: "Металлинвестбанк", std: "17,5%", pv: "от 20,01%", max: "до 30 млн ₽", tags: ["family"], family: { rows: FAM_STD }, acc: acc() },
+    { id: "spb", name: "Банк Санкт-Петербург", std: "от 17,49%", pv: "от 20,01%", max: "до 30 млн ₽", tags: ["combo"],
+      stdNote: "Семейная ипотека приостановлена.", combo: [["Комбоипотека", "средневзвешенная ставка 6,3–16,89%, сумма от 300 тыс. до 30 млн ₽, срок до 15 лет"]], acc: acc() },
+    { id: "atb", name: "Азиатско-Тихоокеанский Банк", std: "16,99%", pv: "от 20% (2-НДФЛ)", max: "до 30 млн ₽", tags: [], stdNote: "Семейная ипотека приостановлена.", acc: acc() },
+    { id: "sngb", name: "Сургутнефтегазбанк", std: "19%", pv: "от 20,1%", max: "до 50 млн ₽", tags: ["family"],
+      stdNote: "Зарплатным клиентам ставка ниже на 1%. Семейную ипотеку одобряют и выдают.", family: { rows: FAM_STD, note: "Общий срок до 30 лет." }, acc: acc(NO33) },
+    { id: "rshb", name: "Россельхозбанк", std: "от 29,3%", pv: "от 30,01%", max: "до 30 млн ₽", tags: ["family"],
+      family: { rows: FAM_STD, note: "ПВ от 20,01% на ЖК с проектным финансированием, на остальных — от 30,01%." }, acc: acc() },
+    { id: "mts", name: "МТС Банк", std: "от 22,2%", pv: "от 20,01%", max: "до 50 млн ₽", tags: ["family", "combo"],
+      family: { rows: [["6%", "ПВ от 50,1% (зарплатным клиентам и АФК — от 20,1%), кредит до 12 млн ₽"]] },
+      combo: [["Комбо Семейная", "8,22–18%, ПВ от 20,01%, кредит от 13,5 до 30 млн ₽"]], acc: acc(NO33) },
+    { id: "ci", name: "Центр-Инвест", std: "от 23%", pv: "от 30,01%", max: "срок до 20 лет", tags: ["family"],
+      family: { rows: [["5,9%", "ПВ от 30,01%, кредит до 12 млн ₽"]] }, acc: acc() },
+    { id: "akbars", name: "Ак Барс", std: "от 20,3%", pv: "от 20,01%", max: "—", tags: ["family"], old: true,
+      family: { rows: [["6%", "семейная ипотека"]] }, acc: acc(NO33) },
+    { id: "tkb", name: "ТрансКапиталБанк", std: "от 23,5%", pv: "от 20%", max: "—", tags: [], old: true, acc: acc(NO33) },
+  ];
+  const TAG = { family: "Семейная", famsub: "Семейная с субсидией", subsidy: "Субсидия", combo: "Комбо / 2 КД", tranche: "Транши", lowpay: "Сниженный платёж", military: "Военная" };
+  const pct = v => String(v).replace(".", ",") + "%";
+  const stepsH = rows => `<ul class="steps">${rows.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join("")}</ul>`;
+  const tbl = (head, rows) => `<div class="table-box"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${i === 0 ? ' class="proj"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const card = (kind, title, body) => `<article class="card block"><h4>${kind}</h4>${title ? `<h3>${title}</h3>` : ""}${body}</article>`;
+  const num = s => parseFloat(String(s).replace(/[^\d,]/g, "").replace(",", ".")) || 99;
+
+  // Сравнительная таблица
+  const cmp = document.getElementById("bank-compare");
+  const sorted = [...B].sort((a, b) => num(a.std) - num(b.std));
+  cmp.innerHTML = tbl(["Банк", "Стандартная ставка", "ПВ", "Кредит", "Программы"], sorted.map(b => [
+    `<a href="#bank-${b.id}">${b.name}</a>${b.old ? '<span>данные от 11.09.2026</span>' : ""}`, `<b>${b.std}</b>`, b.pv, b.max,
+    b.tags.map(t => `<span class="chip${t === "tranche" || t === "lowpay" ? " warn" : ""}">${TAG[t]}</span>`).join("") || '<span class="dash">—</span>']));
+
+  const picker = document.getElementById("bank-picker");
+  picker.innerHTML = B.map(b => `<button type="button" class="pbtn" data-bank="${b.id}" aria-pressed="false">${b.name}</button>`).join("");
+
+  function render(id) {
+    const b = B.find(x => x.id === id) || B[0];
+    picker.querySelectorAll(".pbtn").forEach(x => x.setAttribute("aria-pressed", x.dataset.bank === b.id));
+    let h = `<div class="phead"><h3>${b.name}${b.old ? "<small>в таблице есть только строка аккредитации от 11.09.2026, ставки могли измениться</small>" : ""}</h3>
+      <dl class="facts"><div><dt>Стандартная ставка</dt><dd>${b.std}</dd></div><div><dt>ПВ</dt><dd>${b.pv}</dd></div><div><dt>Кредит</dt><dd>${b.max}</dd></div>
+      <div><dt>Программы</dt><dd>${b.tags.map(t => TAG[t]).join(", ") || "только стандартная"}</dd></div></dl></div>`;
+    const cards = [];
+    if (b.stdRows || b.stdNote) cards.push(card("Стандартная ипотека", "", (b.stdRows ? stepsH(b.stdRows) : "") + (b.stdNote ? `<p class="note">${b.stdNote}</p>` : "")));
+    if (b.family) cards.push(card("Семейная ипотека", "Базовые условия", stepsH(b.family.rows) + (b.family.note ? `<p class="note">${b.family.note}</p>` : "")));
+    (b.combo || []).forEach(([t, d]) => cards.push(card("Комбо / два кредитных договора", t, `<p>${d}</p>`)));
+    if (b.lowpay) cards.push(card("Сниженный платёж", "Транши на 1 год", `<p><span class="chip warn">только ДКП</span></p>` + stepsH(b.lowpay.rows) + `<p class="note">${b.lowpay.note}</p>`));
+    if (b.tags.includes("military")) cards.push(card("Военная ипотека", "", `<p>Банк работает с военной ипотекой, ПВ от 20%.</p>`));
+    h += cards.length ? `<div class="two">${cards.join("")}</div>` : "";
+    if (b.tranche) {
+      const t = b.tranche;
+      h += card("Траншевая ипотека", "Ставка " + t.rate, stepsH(t.rows) + `<p class="note">${t.note}</p><h3>Проекты и срок последнего транша</h3>` + tbl(["Проект", "Последний транш"], t.projects)
+        + `<p class="note">Список проектов — из таблицы банка. В условиях застройщика на декабрь транши указаны для Зиларт (лоты 21, 33), Обручева 30 и Парксайд оч. 2.</p>`);
+    }
+    (b.subsidy || []).forEach(s => {
+      h += card("Субсидированная ставка · от чёрной цены", `${s.title}: ${s.rate}, ${s.term}`,
+        (s.off ? `<p><span class="chip warn">в условиях застройщика на декабрь не действует</span></p>` : "")
+        + tbl(["ПВ от", ...s.disc.map(d => d[0])], [["Скидка", ...s.disc.map(d => pct(d[1]))]]) + (s.note ? `<p class="note">${s.note}</p>` : ""));
+    });
+    if (b.famsub) h += card("Семейная ипотека с субсидированием · от чёрной цены", b.famsub.title, tbl(b.famsub.head, b.famsub.rows) + `<p class="note">${b.famsub.note}</p>`);
+    const a = b.acc;
+    h += card("Аккредитация по ЖК", "", stepsH([["Лучи 2", a.luchi.split(": ")[1]], ["Парксайд", a.park.split(": ")[1]], ["Зиларт", a.zil.split(": ")[1]], ["Вейв", a.wave.split(": ")[1]], ["Дм. небо", a.dn.split(": ")[1]], ["Обручева 30", a.obr.split(": ")[1]]]) + `<p class="note">По таблице аккредитации от 11.09.2026.</p>`);
+    document.getElementById("bank-panel").innerHTML = h;
+  }
+
+  const views = { usl: document.getElementById("view-usl"), banks: document.getElementById("view-banks") };
+  const isBanks = () => location.hash === "#banki" || location.hash.startsWith("#bank-");
+  let curBank = B[0].id;
+  function route(scroll) {
+    const b = isBanks();
+    views.usl.hidden = b; views.banks.hidden = !b;
+    document.querySelectorAll(".vtab").forEach(t => t.setAttribute("aria-current", (t.dataset.view === "banks") === b ? "page" : "false"));
+    if (!b) return;
+    const m = location.hash.match(/^#bank-([a-z]+)$/);
+    if (m && B.some(x => x.id === m[1])) { curBank = m[1]; render(curBank); window.track && track("bank", curBank); if (scroll) document.getElementById("bank-detail").scrollIntoView(); }
+    else { render(curBank); if (scroll) window.scrollTo(0, 0); window.track && track("tab", "banki"); }
+  }
+  picker.addEventListener("click", e => {
+    const x = e.target.closest(".pbtn"); if (!x) return;
+    history.replaceState(null, "", "#bank-" + x.dataset.bank); curBank = x.dataset.bank; render(curBank); window.track && track("bank", curBank);
+  });
+  document.querySelector('.vtab[data-view="usl"]').addEventListener("click", e => {
+    if (isBanks()) { e.preventDefault(); history.pushState(null, "", location.pathname + location.search); route(false); window.scrollTo(0, 0); }
+  });
+  window.addEventListener("hashchange", () => route(true));
+  window.addEventListener("popstate", () => route(false));
+  window.BANK_NAMES = Object.fromEntries(B.map(b => [b.id, b.name]));
+  route(isBanks());
 })();
 </script>
 <script>
@@ -713,7 +919,9 @@ document.getElementById("rates").innerHTML = rates.map(([bank, r, term, lim]) =>
   async function load() {
     out.textContent = "Загружаю…";
     const pk = Object.keys(PROJ), ok = Object.keys(OFF);
-    const [visit, uniq, ...rest] = await Promise.all(["visit", "uniq", ...pk.map(k => "proj-" + k), ...ok.map(k => "offer-" + k)].map(get));
+    const bk = Object.keys(window.BANK_NAMES || {});
+    const [visit, uniq, tabB, ...rest] = await Promise.all(["visit", "uniq", "tab-banki", ...pk.map(k => "proj-" + k), ...ok.map(k => "offer-" + k), ...bk.map(k => "bank-" + k)].map(get));
+    const bv = bk.map((k, i) => [k, rest[pk.length + ok.length + i] || 0]).sort((a, b) => b[1] - a[1]);
     if (visit === null) { out.textContent = "Не удалось загрузить статистику. Проверьте интернет и попробуйте ещё раз."; return; }
     const pv = pk.map((k, i) => [k, rest[i] || 0]).sort((a, b) => b[1] - a[1]);
     const ov = ok.map((k, i) => [k, rest[pk.length + i] || 0]).sort((a, b) => b[1] - a[1]);
@@ -721,6 +929,7 @@ document.getElementById("rates").innerHTML = rates.map(([bank, r, term, lim]) =>
     out.innerHTML = `<p class="sub">Обновлено ${esc(new Date().toLocaleString("ru-RU"))}</p>
       <div class="stiles"><div><b>${num(uniq)}</b><span>Уникальные посетители</span></div><div><b>${num(visit)}</b><span>Заходы на сайт</span></div><div><b>${num(sum(pv))}</b><span>Просмотры условий ЖК</span></div><div><b>${num(sum(ov))}</b><span>Нажатия на супер предложения</span></div></div>
       <h3>По ЖК</h3>${table(["ЖК", "Просмотры"], pv.map(([k, v]) => `<tr><td class="proj">${esc(PROJ[k])}</td><td>${num(v)}</td></tr>`))}
+      <h3>Банки</h3>${table(["Банк", "Просмотры"], bv.filter(x => x[1]).map(([k, v]) => `<tr><td class="proj">${esc((window.BANK_NAMES || {})[k] || k)}</td><td>${num(v)}</td></tr>`).concat(bv.some(x => x[1]) ? [] : ['<tr><td colspan="2">Пока нет просмотров</td></tr>']))}<p class="sub">Вкладку «Банки» открывали: ${num(tabB)}</p>
       <h3>Супер предложения</h3>${table(["Предложение", "Нажатия"], ov.map(([k, v]) => `<tr><td class="proj">${esc(OFF[k])}</td><td>${num(v)}</td></tr>`))}
       <div class="srow"><button class="sbtn" id="stats-reload" type="button">Обновить цифры</button></div>`;
     document.getElementById("stats-reload").onclick = load;
